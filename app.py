@@ -87,6 +87,16 @@ def load_fit(data):
     return analysis.read_fit(data)
 
 
+@st.cache_data(show_spinner="Wczytuję jazdę…", max_entries=20)
+def load_ride(start):
+    return analysis.read_fit(storage.load_file(start))[0]
+
+
+def delete_rides(starts):
+    storage.delete_sessions(starts)
+    load_ride.clear()
+
+
 def save_profile():
     storage.save_settings(ftp=st.session_state.ftp, weight=st.session_state.weight)
 
@@ -275,7 +285,7 @@ def verification_tab():
             format_func=lambda s: f"{local_time(s):%d.%m.%Y, %H:%M} · "
                                   f"{rides.at[s, 'workout'].replace('_', ' ')} · {rides.at[s, 'name']}")
         saved = rides.loc[start]
-        ride, _ = load_fit(storage.load_file(start))
+        ride = load_ride(start)
 
         options = [FREE_RIDE, *plan_steps(DEFAULT_FTP)]
         left, middle, right = st.columns([2, 1, 1])
@@ -384,6 +394,11 @@ def progress_tab():
 
     with st.container(key="card_history"):
         st.subheader("Historia sesji")
+        if storage.is_permanent():
+            st.caption("Dane są zapisywane w trwałej bazie.")
+        else:
+            st.caption("Dane są w lokalnym pliku. W Streamlit Cloud ten plik znika przy restarcie "
+                       "serwera, trwałą bazę włączysz według README.")
         sessions = storage.load_sessions()
         if sessions.empty:
             st.info("Historia jest pusta. Wgraj plik .fit w zakładce Weryfikacja treningu.")
@@ -412,7 +427,7 @@ def progress_tab():
             "TSS": sessions["tss"].round(), "Tętno": sessions["avg_hr"].astype(float).round(),
             "Kadencja": sessions["avg_cadence"].astype(float).round(),
             "Zgodność (%)": sessions["compliance"].astype(float).round(),
-        }), list(sessions["start"]), "sessions", storage.delete_sessions)
+        }), list(sessions["start"]), "sessions", delete_rides)
 
 
 def main():
@@ -435,4 +450,9 @@ def main():
         progress_tab()
 
 
-main()
+try:
+    main()
+except storage.StorageError as error:
+    print(f"Błąd bazy danych: {error}")  # szczegóły tylko w logach
+    st.error("Brak połączenia z bazą danych. Sprawdź DATABASE_URL w Secrets i odśwież stronę. "
+             "Szczegóły są w logach aplikacji.")
