@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='utf-8'?>
+<workout_file>
+    <author>MyWhoosh Workout Generator</author>
+    <name>W4D1 Regeneracja</name>
+    <description>Regeneracja: 30 min @ 50% FTP (106 W), 85-90 RPM. Bardzo lekko, bez dokładania mocy.</description>
+    <sportType>bike</sportType>
+    <tags />
+    <workout>
+        <Warmup Duration="300" PowerLow="0.40" PowerHigh="0.50" Cadence="87">
+            <textevent timeoffset="5" message="Rozgrzewka: 40% FTP (85 W) -&gt; 50% FTP (106 W), 85-90 RPM" />
+        </Warmup>
+        <SteadyState Duration="1800" Power="0.50" Cadence="87">
+            <textevent timeoffset="5" message="Regeneracja: 50% FTP (106 W), 85-90 RPM" />
+        </SteadyState>
+        <Cooldown Duration="300" PowerLow="0.50" PowerHigh="0.40" Cadence="87">
+            <textevent timeoffset="5" message="Schłodzenie: 50% FTP (106 W) -&gt; 40% FTP (85 W), 85-90 RPM" />
+        </Cooldown>
+    </workout>
+</workout_file>

@@ -1,0 +1,29 @@
+<?xml version='1.0' encoding='utf-8'?>
+<workout_file>
+    <author>MyWhoosh Workout Generator</author>
+    <name>W4D2 Openers</name>
+    <description>Openers przed testem: 4x1 min @ 110% FTP (234 W), 95-105 RPM; przerwy 3 min @ 55% FTP (117 W), 85-90 RPM. Pobudzenie nóg bez zmęczenia; najlepiej dzień przed testem.</description>
+    <sportType>bike</sportType>
+    <tags />
+    <workout>
+        <Warmup Duration="600" PowerLow="0.45" PowerHigh="0.70" Cadence="87">
+            <textevent timeoffset="5" message="Rozgrzewka: 45% FTP (96 W) -&gt; 70% FTP (149 W), 85-90 RPM" />
+        </Warmup>
+        <SteadyState Duration="480" Power="0.65" Cadence="87">
+            <textevent timeoffset="5" message="Z2: 65% FTP (138 W), 85-90 RPM" />
+        </SteadyState>
+        <IntervalsT Repeat="4" OnDuration="60" OffDuration="180" OnPower="1.10" OffPower="0.55" Cadence="100" CadenceResting="87">
+            <textevent timeoffset="5" message="Opener 1/4: 110% FTP (234 W), 95-105 RPM" />
+            <textevent timeoffset="65" message="Odpoczynek: 55% FTP (117 W), 85-90 RPM" />
+            <textevent timeoffset="245" message="Opener 2/4: 110% FTP (234 W), 95-105 RPM" />
+            <textevent timeoffset="305" message="Odpoczynek: 55% FTP (117 W), 85-90 RPM" />
+            <textevent timeoffset="485" message="Opener 3/4: 110% FTP (234 W), 95-105 RPM" />
+            <textevent timeoffset="545" message="Odpoczynek: 55% FTP (117 W), 85-90 RPM" />
+            <textevent timeoffset="725" message="Opener 4/4: 110% FTP (234 W), 95-105 RPM" />
+            <textevent timeoffset="785" message="Odpoczynek: 55% FTP (117 W), 85-90 RPM" />
+        </IntervalsT>
+        <Cooldown Duration="360" PowerLow="0.60" PowerHigh="0.40" Cadence="87">
+            <textevent timeoffset="5" message="Schłodzenie: 60% FTP (128 W) -&gt; 40% FTP (85 W), 85-90 RPM" />
+        </Cooldown>
+    </workout>
+</workout_file>
