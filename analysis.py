@@ -1,5 +1,6 @@
 """Obliczenia treningowe: strefy, przebieg planu, odczyt .fit, statystyki i zgodność."""
 
+import gzip
 import io
 from dataclasses import dataclass
 
@@ -91,11 +92,13 @@ def best_average(power, seconds):
 
 
 def read_fit(data):
-    """Czyta .fit do ramki próbkowanej co 1 s (power, heart_rate, cadence).
+    """Czyta .fit (także .fit.gz) do ramki próbkowanej co 1 s (power, heart_rate, cadence).
 
     Zwraca (ramka, start UTC). Rzuca ValueError z komunikatem dla użytkownika.
     """
     try:
+        if data[:2] == b"\x1f\x8b":
+            data = gzip.decompress(data)
         rows = [message.get_values() for message in FitFile(io.BytesIO(data)).get_messages("record")]
     except Exception as error:  # fitparse przy uszkodzonych plikach rzuca różne typy wyjątków
         raise ValueError("Nie udało się odczytać pliku. Czy to poprawny plik .fit?") from error
@@ -184,6 +187,29 @@ def evaluate(steps, aligned, ftp):
         weights.append(target * step.duration)
     table = pd.DataFrame(rows)
     return table, float(np.average(table["Zgodność (%)"], weights=weights))
+
+
+def match_workout(ride, workouts, ftp, ramp_test, threshold=75):
+    """Rozpoznaje trening z planu. Zwraca (nazwa, przesunięcie) albo (None, 0).
+
+    workouts to {nazwa: lista Step}. Wynik zgodności jest mnożony przez stosunek
+    długości, żeby rozróżnić treningi, które różnią się głównie czasem trwania.
+    """
+    best = (threshold, None, 0)
+    for name, steps in workouts.items():
+        target = planned_power(steps, ftp)
+        if name == ramp_test:
+            # Test kończy się przed końcem pliku: porównujemy tylko przejechane stopnie.
+            steps = [s for s in steps if s.start + s.duration <= len(ride)]
+            if len(ride) < 15 * 60:
+                continue
+            target = target[: steps[-1].start + steps[-1].duration]
+        shift = best_shift(ride["power"], target)
+        _, score = evaluate(steps, align(ride, len(target), shift), ftp)
+        score *= min(len(ride), len(target)) / max(len(ride), len(target))
+        if score > best[0]:
+            best = (score, name, shift)
+    return best[1], best[2]
 
 
 def clock(seconds):

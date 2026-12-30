@@ -88,12 +88,12 @@ def workout_chart(steps, ftp):
                   yaxis=dict(title="Moc (W)", range=[0, top]))
 
 
-def comparison_chart(target, target_cadence, aligned):
-    """Trzy panele na wspólnej osi czasu: moc zadana i wykonana, tętno, kadencja."""
-    x = np.arange(len(target)) / 60
+def ride_chart(aligned, target=None, target_cadence=None):
+    """Trzy panele na wspólnej osi czasu: moc (z zadaną, jeśli jest plan), tętno, kadencja."""
+    x = np.arange(len(aligned)) / 60
     smooth = aligned["power"].rolling(5, center=True, min_periods=1).mean()
     smooth = smooth.where(aligned["power"].notna())
-    step = 2 if len(target) > 3600 else 1  # lżejszy wykres dla długich jazd
+    step = len(aligned) // 3600 + 1  # lżejszy wykres dla długich jazd
     fig = go.Figure()
 
     def line(y, name, axis, color, unit, **extra):
@@ -102,16 +102,19 @@ def comparison_chart(target, target_cadence, aligned):
                             yaxis=axis, mode="lines", line=dict(color=color, width=2),
                             hovertemplate="%{y:.0f} " + unit, **extra)
 
-    line(target, "Moc zadana", "y", MUTED, "W", fill="tozeroy", fillcolor="rgba(154,164,175,0.22)")
+    if target is not None:
+        line(target, "Moc zadana", "y", MUTED, "W", fill="tozeroy",
+             fillcolor="rgba(154,164,175,0.22)")
     line(smooth, "Moc wykonana (śr. 5 s)", "y", ORANGE, "W")
     line(aligned["heart_rate"], "Tętno", "y2", MAGENTA, "bpm", showlegend=False)
-    line(target_cadence, "Kadencja zadana", "y3", MUTED, "RPM", showlegend=False)
+    if target_cadence is not None:
+        line(target_cadence, "Kadencja zadana", "y3", MUTED, "RPM", showlegend=False)
     line(aligned["cadence"], "Kadencja", "y3", BLUE, "RPM", showlegend=False)
     fig.update_traces(line_width=1.5, selector=dict(name="Kadencja zadana"))
 
     axis = dict(gridcolor=GRID, rangemode="normal")
     _style(fig, 680, hovermode="x unified", hoversubplots="axis",
-           xaxis=dict(title="Czas planu (min)", range=[0, len(target) / 60], anchor="y3",
+           xaxis=dict(title="Czas (min)", range=[0, len(aligned) / 60], anchor="y3",
                       showgrid=False, unifiedhovertitle=dict(text="%{x:.1f} min")),
            yaxis=dict(title="Moc (W)", domain=[0.50, 1], rangemode="tozero"),
            yaxis2=dict(title="Tętno (bpm)", domain=[0.26, 0.45], **axis),
