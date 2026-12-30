@@ -3,3 +3,4 @@ __pycache__/
 # Prywatne dane treningowe
 data/
 *.fit
+*.fit.gz

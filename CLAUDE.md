@@ -7,4 +7,4 @@
 ## Aplikacja
 - Instalacja: `pip install -r requirements.txt`, uruchomienie: `streamlit run app.py`
 - `generate_workouts.py`: definicja planu i zapis .zwo (także z wiersza poleceń, `--ftp`)
-- `analysis.py`: obliczenia i odczyt .fit, `charts.py`: wykresy, `storage.py`: lokalna baza `data/trening.db` (poza repozytorium)
+- `analysis.py`: obliczenia i odczyt .fit, `charts.py`: wykresy, `storage.py`: lokalna baza `data/trening.db` z historią i wgranymi plikami .fit (poza repozytorium)

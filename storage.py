@@ -1,4 +1,4 @@
-"""Lokalna baza SQLite: ustawienia, dziennik wagi i historia sesji."""
+"""Lokalna baza SQLite: ustawienia, dziennik wagi, historia sesji i wgrane pliki .fit."""
 
 import os
 import sqlite3
@@ -16,6 +16,9 @@ CREATE TABLE IF NOT EXISTS sessions (
     start TEXT PRIMARY KEY, workout TEXT NOT NULL, duration_s INTEGER NOT NULL,
     avg_power REAL NOT NULL, np REAL NOT NULL, tss REAL NOT NULL,
     avg_hr REAL, avg_cadence REAL, compliance REAL, ftp REAL NOT NULL
+);
+CREATE TABLE IF NOT EXISTS files (
+    start TEXT PRIMARY KEY, name TEXT NOT NULL, shift INTEGER NOT NULL, data BLOB NOT NULL
 );
 """
 
@@ -62,12 +65,40 @@ def load_sessions():
     return _read("SELECT * FROM sessions ORDER BY start DESC")
 
 
-def save_session(**row):
-    """Zapisuje sesję; ta sama jazda (ten sam start) nadpisuje poprzedni wpis."""
+def _upsert_session(connection, row):
     names = ", ".join(row)
     marks = ", ".join("?" * len(row))
-    _write(f"INSERT OR REPLACE INTO sessions ({names}) VALUES ({marks})", [tuple(row.values())])
+    connection.execute(f"INSERT OR REPLACE INTO sessions ({names}) VALUES ({marks})",
+                       tuple(row.values()))
+
+
+def add_ride(row, name, shift, data):
+    """Zapisuje sesję razem z plikiem .fit; ten sam start nadpisuje poprzedni wpis."""
+    with _connect() as connection, connection:
+        _upsert_session(connection, row)
+        connection.execute("INSERT OR REPLACE INTO files VALUES (?, ?, ?, ?)",
+                           (row["start"], name, shift, data))
+
+
+def update_ride(row, shift):
+    with _connect() as connection, connection:
+        _upsert_session(connection, row)
+        connection.execute("UPDATE files SET shift = ? WHERE start = ?", (shift, row["start"]))
+
+
+def load_rides():
+    """Sesje, które mają zapisany plik .fit (bez samej zawartości pliku)."""
+    return _read("SELECT sessions.*, files.name, files.shift FROM sessions "
+                 "JOIN files USING (start) ORDER BY start DESC")
+
+
+def load_file(start):
+    with _connect() as connection:
+        return connection.execute("SELECT data FROM files WHERE start = ?", (start,)).fetchone()[0]
 
 
 def delete_sessions(starts):
-    _write("DELETE FROM sessions WHERE start = ?", [(s,) for s in starts])
+    keys = [(s,) for s in starts]
+    with _connect() as connection, connection:
+        connection.executemany("DELETE FROM sessions WHERE start = ?", keys)
+        connection.executemany("DELETE FROM files WHERE start = ?", keys)

@@ -14,6 +14,7 @@ from generate_workouts import DEFAULT_FTP, build_plan, workout_xml
 
 DEFAULT_WEIGHT = 91.0
 RAMP_TEST = "W4D3_RampTest"
+FREE_RIDE = "Jazda spoza planu"
 
 CSS = """
 <style>
@@ -150,7 +151,8 @@ def verdict(score):
     st.html(f'<div class="verdict {kind}"><b>{icon} {text}: {score:.0f}%</b></div>')
 
 
-def ramp_result(ride, ftp):
+def ramp_result(ride):
+    ftp = st.session_state.ftp
     best = analysis.best_average(ride["power"], 60)
     if best is None:
         st.warning("Jazda jest krótsza niż minuta, nie da się policzyć wyniku testu.")
@@ -162,37 +164,123 @@ def ramp_result(ride, ftp):
         st.button(f"Ustaw FTP {new_ftp} W", on_click=set_ftp, args=(new_ftp,))
 
 
-def verification_tab():
-    ftp = st.session_state.ftp
-    workouts = {name: nodes for items in build_plan(ftp).values() for name, _, nodes in items}
-    with st.container(key="card_upload"):
-        left, right = st.columns([3, 2])
-        upload = left.file_uploader("Plik .fit z jazdy", type=["fit"])
-        name = right.selectbox("Porównaj z treningiem", list(workouts),
-                               format_func=lambda n: n.replace("_", " "))
-        if upload is None:
-            st.info("Wgraj plik .fit, a zobaczysz wykres i statystyki. Plik nie opuszcza tego komputera.")
-            return
-        try:
-            ride, start = load_fit(upload.getvalue())
-        except ValueError as error:
-            st.error(str(error))
-            return
+def plan_steps(ftp):
+    return {name: analysis.expand_steps(nodes)
+            for items in build_plan(ftp).values() for name, _, nodes in items}
 
-        steps = analysis.expand_steps(workouts[name])
-        target = analysis.planned_power(steps, ftp)
-        shift = right.number_input(
-            "Przesunięcie planu (s)", -300, 900, analysis.best_shift(ride["power"], target), step=5,
-            key=f"shift_{name}_{upload.file_id}_{ftp}",
-            help="Ile sekund po starcie zapisu zaczął się trening. Dobierane automatycznie.")
+
+def local_time(start):
+    """Zapisany start (UTC, ISO) jako czas lokalny."""
+    return pd.Timestamp(start).to_pydatetime().replace(tzinfo=timezone.utc).astimezone()
+
+
+def session_row(start, ride, workout, ftp, shift):
+    """Wiersz historii z aktualnymi statystykami i zgodnością z wybranym treningiem."""
+    stats = analysis.summarize(ride, ftp)
+    compliance = None  # w Ramp Teście i poza planem procent wykonania nic nie mówi
+    if workout not in (FREE_RIDE, RAMP_TEST):
+        steps = plan_steps(ftp)[workout]
+        seconds = steps[-1].start + steps[-1].duration
+        compliance = analysis.evaluate(steps, analysis.align(ride, seconds, shift), ftp)[1]
+    return {"start": start, "workout": workout, "ftp": ftp, "compliance": compliance,
+            **{k: stats[k] for k in ("duration_s", "avg_power", "np", "tss", "avg_hr", "avg_cadence")}}
+
+
+def import_files(uploads):
+    """Zapisuje wgrane pliki w bazie. Zwraca (liczba nowych, liczba znanych, błędy)."""
+    ftp = st.session_state.ftp
+    sessions = storage.load_sessions()
+    added, known, errors, newest = 0, 0, [], None
+    progress = st.progress(0.0, "Zapisuję jazdy…")
+    for i, upload in enumerate(uploads):
+        progress.progress(i / len(uploads), f"Zapisuję {i + 1} z {len(uploads)}…")
+        data = upload.getvalue()
+        try:
+            ride, moment = load_fit(data)
+        except ValueError as error:
+            errors.append(f"{upload.name}: {error}")
+            continue
+        start = moment.replace(microsecond=0).isoformat()
+        if start in set(storage.load_rides()["start"]):
+            known += 1  # nie nadpisujemy treningu wybranego wcześniej ręcznie
+        else:
+            ride_ftp = ftp
+            earlier = sessions[sessions["start"] == start]
+            if len(earlier):  # zapisana kiedyś bez pliku: zostaje jej trening i FTP
+                workout, ride_ftp = earlier["workout"].iloc[0], int(earlier["ftp"].iloc[0])
+                shift = 0
+                if workout != FREE_RIDE:
+                    target = analysis.planned_power(plan_steps(ride_ftp)[workout], ride_ftp)
+                    shift = analysis.best_shift(ride["power"], target)
+            else:
+                workout, shift = analysis.match_workout(ride, plan_steps(ftp), ftp, RAMP_TEST)
+            row = session_row(start, ride, workout or FREE_RIDE, ride_ftp, shift)
+            storage.add_ride(row, upload.name, shift, data)
+            added += 1
+        newest = max(newest or start, start)
+    progress.empty()
+    if newest:
+        st.session_state.ride = newest
+    return added, known, errors
+
+
+def upload_section():
+    # Nowy klucz po imporcie opróżnia pole, bo pliki są już w bazie.
+    batch = st.session_state.setdefault("upload_batch", 0)
+    uploads = st.file_uploader("Wgraj pliki .fit (np. pobrane ze Stravy)", type=["fit", "gz"],
+                               accept_multiple_files=True, key=f"upload_{batch}")
+    if uploads:
+        st.session_state.upload_result = import_files(uploads)
+        st.session_state.upload_batch += 1
+        st.rerun()
+    added, known, errors = st.session_state.pop("upload_result", (0, 0, []))
+    if added:
+        st.success(f"Zapisano nowe jazdy: {added}. Zostaną tu także po odświeżeniu strony.")
+    if known:
+        st.info(f"Jazdy, które były już zapisane: {known}.")
+    for error in errors:
+        st.error(error)
+
+
+def verification_tab():
+    with st.container(key="card_upload"):
+        upload_section()
+        rides = storage.load_rides().set_index("start")
+        if rides.empty:
+            st.info("Wgrane jazdy zapiszą się na tym komputerze i będą tu zawsze dostępne.")
+            return
+        if st.session_state.get("ride") not in rides.index:  # pierwszy raz albo jazda usunięta
+            st.session_state.ride = rides.index[0]
+        start = st.selectbox(
+            "Zapisana jazda", list(rides.index), key="ride",
+            format_func=lambda s: f"{local_time(s):%d.%m.%Y, %H:%M} · "
+                                  f"{rides.at[s, 'workout'].replace('_', ' ')} · {rides.at[s, 'name']}")
+        saved = rides.loc[start]
+        ride, _ = load_fit(storage.load_file(start))
+
+        options = [FREE_RIDE, *plan_steps(DEFAULT_FTP)]
+        left, middle, right = st.columns([2, 1, 1])
+        name = left.selectbox("Porównaj z treningiem", options, options.index(saved["workout"]),
+                              format_func=lambda n: n.replace("_", " "), key=f"plan_{start}")
+        ftp = middle.number_input("FTP dla tej jazdy (W)", 80, 500, int(saved["ftp"]),
+                                  key=f"ride_ftp_{start}")
+        steps, target, shift = None, None, 0
+        if name != FREE_RIDE:
+            steps = plan_steps(ftp)[name]
+            target = analysis.planned_power(steps, ftp)
+            unchanged = name == saved["workout"] and ftp == saved["ftp"]
+            shift = right.number_input(
+                "Przesunięcie planu (s)", -300, 900,
+                int(saved["shift"]) if unchanged else analysis.best_shift(ride["power"], target),
+                step=5, key=f"shift_{start}_{name}_{ftp}",
+                help="Ile sekund po starcie zapisu zaczął się trening. Dobierane automatycznie.")
+        if (name, ftp, shift) != (saved["workout"], saved["ftp"], saved["shift"]):
+            storage.update_ride(session_row(start, ride, name, ftp, shift), shift)
+            st.rerun()  # odświeża też nazwę na liście jazd
 
     stats = analysis.summarize(ride, ftp)
-    aligned = analysis.align(ride, len(target), shift)
-    table, score = analysis.evaluate(steps, aligned, ftp)
-    local_start = start.tz_localize("UTC").to_pydatetime().astimezone()
-
     with st.container(key="card_result"):
-        st.subheader(f"Jazda z {local_start:%d.%m.%Y, %H:%M}")
+        st.subheader(f"Jazda z {local_time(start):%d.%m.%Y, %H:%M}")
         metrics([
             ("Średnia moc", number(stats["avg_power"], "W"), None),
             ("NP", number(stats["np"], "W"), f"Moc znormalizowana, IF {number(stats['intensity'], digits=2)}"),
@@ -200,23 +288,20 @@ def verification_tab():
             ("Średnie tętno", number(stats["avg_hr"], "bpm"), None),
             ("Kadencja", number(stats["avg_cadence"], "RPM"), "Średnia bez momentów bez pedałowania"),
         ])
+        if name == FREE_RIDE:
+            show_chart(charts.ride_chart(ride), "fit_chart")
+            return
+        aligned = analysis.align(ride, len(target), shift)
+        table, score = analysis.evaluate(steps, aligned, ftp)
         if name == RAMP_TEST:
-            # Test kończy się odmową, więc procent wykonania planu nic by nie mówił.
-            score = None
-            ramp_result(ride, ftp)
+            ramp_result(ride)
         else:
             verdict(score)
-        show_chart(charts.comparison_chart(target, analysis.planned_cadence(steps), aligned), "fit_chart")
+        show_chart(charts.ride_chart(aligned, target, analysis.planned_cadence(steps)), "fit_chart")
         with st.expander("Zgodność krok po kroku"):
             st.caption("Średnia moc kroku do ±5% od zadanej daje 100%, od ±20% daje 0%. "
                        "Wynik łączny jest ważony pracą zaplanowaną w kroku.")
             st.dataframe(table, hide_index=True, width="stretch")
-
-        if st.button("Zapisz w historii", type="primary", icon=":material/save:"):
-            storage.save_session(
-                start=start.replace(microsecond=0).isoformat(), workout=name, ftp=ftp, compliance=score,
-                **{k: stats[k] for k in ("duration_s", "avg_power", "np", "tss", "avg_hr", "avg_cadence")})
-            st.success("Zapisano. Sesja jest w zakładce Progres i waga.")
 
 
 def add_weight():
@@ -282,15 +367,14 @@ def progress_tab():
         st.subheader("Historia sesji")
         sessions = storage.load_sessions()
         if sessions.empty:
-            st.info("Historia jest pusta. Sprawdź jazdę w zakładce Weryfikacja treningu i ją zapisz.")
+            st.info("Historia jest pusta. Wgraj plik .fit w zakładce Weryfikacja treningu.")
             return
-        local = [pd.Timestamp(s).to_pydatetime().replace(tzinfo=timezone.utc).astimezone()
-                 for s in sessions["start"]]
+        local = [local_time(start) for start in sessions["start"]]
         metrics([
             ("Sesje", str(len(sessions)), None),
             ("Łączny czas", number(sessions["duration_s"].sum() / 3600, "h", 1), None),
             ("Łączny TSS", number(sessions["tss"].sum()), None),
-            ("Średnia zgodność", number(sessions["compliance"].mean(), "%"), "Bez Ramp Testu"),
+            ("Średnia zgodność", number(sessions["compliance"].mean(), "%"), "Bez Ramp Testu i jazd spoza planu"),
         ])
         st.markdown("**TSS w tygodniu** (tydzień od poniedziałku)")
         days = pd.Series(pd.to_datetime([moment.date() for moment in local]))
