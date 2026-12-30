@@ -2,6 +2,5 @@ __pycache__/
 .venv/
 # Prywatne dane treningowe
 data/
-.streamlit/secrets.toml
 *.fit
 *.fit.gz

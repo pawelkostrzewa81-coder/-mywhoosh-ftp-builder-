@@ -1,29 +1,34 @@
 # MyWhoosh FTP Builder
 
-Plan treningowy `.zwo`, analiza jazd `.fit` oraz dziennik wagi i progresu.
+Plan treningowy `.zwo`, analiza jazd `.fit` oraz dziennik wagi i progresu. Aplikacja działa na Twoim komputerze i nie potrzebuje zewnętrznej bazy danych.
+
+## Instalacja (macOS / Linux)
+
+Potrzebny jest Python 3.11 lub nowszy ([python.org](https://www.python.org/downloads/)).
 
 ```bash
-pip install -r requirements.txt
-streamlit run app.py
+git clone https://github.com/pawelkostrzewa81-coder/-mywhoosh-ftp-builder-.git ~/mywhoosh-ftp-builder
+cd ~/mywhoosh-ftp-builder
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
 ```
 
-Dane są domyślnie w pliku `data/trening.db` na komputerze, na którym działa aplikacja.
+## Uruchamianie
 
-## Trwała baza w Streamlit Cloud
+```bash
+cd ~/mywhoosh-ftp-builder && .venv/bin/streamlit run app.py
+```
 
-Pliki w Streamlit Cloud znikają przy restarcie serwera, dlatego dane trzeba trzymać w zewnętrznej bazie PostgreSQL, np. [Neon](https://neon.tech) (ma darmowy plan).
+Aplikacja otworzy się w przeglądarce pod adresem http://localhost:8501. Zamykasz ją skrótem `Ctrl+C` w terminalu.
 
-1. Załóż konto w Neon i utwórz projekt.
-2. Skopiuj **connection string** (zaczyna się od `postgresql://`).
-3. W Streamlit Cloud otwórz ustawienia aplikacji, sekcję **Secrets**, i wklej:
+W systemie Windows zamiast `.venv/bin/` użyj `.venv\Scripts\`.
 
-   ```toml
-   DATABASE_URL = "postgresql://..."
-   ```
+## Aktualizacja
 
-4. Zapisz i odśwież aplikację. W zakładce „Progres i waga” pojawi się napis „Dane są zapisywane w trwałej bazie”.
+```bash
+cd ~/mywhoosh-ftp-builder && git pull && .venv/bin/pip install -r requirements.txt
+```
 
-Przy pierwszym połączeniu aplikacja sama kopiuje do nowej bazy to, co jest w `data/trening.db`.
+## Dane
 
-Adres bazy zawiera hasło: nie wklejaj go do repozytorium ani do czatu.
-Każdy, kto może otworzyć aplikację, widzi zapisane dane. Dostęp ograniczysz w ustawieniach aplikacji, w sekcji **Sharing**.
+Jazdy, waga i historia są w pliku `data/trening.db` w folderze aplikacji. Zostają po restarcie komputera i po aktualizacji. Kopia zapasowa to kopia tego pliku. Nie usuwaj folderu aplikacji bez jej zrobienia.
