@@ -1,0 +1,16 @@
+[theme]
+base = "dark"
+primaryColor = "#FC4C02"
+backgroundColor = "#0E1117"
+secondaryBackgroundColor = "#161B22"
+textColor = "#F0F3F6"
+
+[server]
+# Aplikacja dostępna tylko na tym komputerze (dane treningowe są prywatne).
+address = "localhost"
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "viewer"

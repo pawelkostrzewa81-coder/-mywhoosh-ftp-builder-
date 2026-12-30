@@ -3,3 +3,8 @@
 - Weight: 91 kg
 - Target: Podniesienie FTP, trening na trenażerze Wahoo KICKR CORE v2 (ERG mode)
 - Output format: Pliki .zwo (Zwift/MyWhoosh Workout XML)
+
+## Aplikacja
+- Instalacja: `pip install -r requirements.txt`, uruchomienie: `streamlit run app.py`
+- `generate_workouts.py`: definicja planu i zapis .zwo (także z wiersza poleceń, `--ftp`)
+- `analysis.py`: obliczenia i odczyt .fit, `charts.py`: wykresy, `storage.py`: lokalna baza `data/trening.db` (poza repozytorium)
