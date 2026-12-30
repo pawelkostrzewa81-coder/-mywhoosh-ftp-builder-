@@ -1,16 +1,35 @@
 """MyWhoosh FTP Builder. Uruchomienie: streamlit run app.py"""
 
+import importlib
 import io
 import zipfile
 from datetime import date, timezone
+from pathlib import Path
 
 import pandas as pd
 import streamlit as st
 
 import analysis
 import charts
+import generate_workouts
 import storage
-from generate_workouts import DEFAULT_FTP, build_plan, workout_xml
+
+
+def reload_changed_modules():
+    """Wczytuje ponownie moduły zmienione na dysku od ostatniego importu.
+
+    Streamlit Cloud podmienia pliki bez restartu serwera: nowy app.py potrafi wtedy
+    trafić na starą wersję modułu w pamięci (AttributeError po wdrożeniu).
+    """
+    for module in (generate_workouts, analysis, charts, storage):
+        modified = Path(module.__file__).stat().st_mtime_ns
+        if getattr(module, "loaded_version", None) != modified:
+            importlib.reload(module)
+            module.loaded_version = modified
+
+
+reload_changed_modules()
+from generate_workouts import DEFAULT_FTP, build_plan, workout_xml  # noqa: E402
 
 DEFAULT_WEIGHT = 91.0
 RAMP_TEST = "W4D3_RampTest"
@@ -247,7 +266,7 @@ def verification_tab():
         upload_section()
         rides = storage.load_rides().set_index("start")
         if rides.empty:
-            st.info("Wgrane jazdy zapiszą się na tym komputerze i będą tu zawsze dostępne.")
+            st.info("Wgraj pierwszy plik .fit, a jazda pojawi się tu na liście.")
             return
         if st.session_state.get("ride") not in rides.index:  # pierwszy raz albo jazda usunięta
             st.session_state.ride = rides.index[0]
