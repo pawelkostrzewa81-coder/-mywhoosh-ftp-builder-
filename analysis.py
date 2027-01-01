@@ -18,6 +18,7 @@ ZONES = [
     ("Z6 Beztlenowa", float("inf")),
 ]
 
+RAMP_FACTOR = 0.75  # FTP = 0,75 x najlepsza minuta Ramp Testu
 PAUSE_GAP_S = 10  # dłuższa przerwa w zapisie = pauza, wycinana z osi czasu
 FULL_SCORE_DEV = 0.05  # odchyłka mocy, do której krok jest w pełni zaliczony
 ZERO_SCORE_DEV = 0.20  # odchyłka, od której krok ma 0 punktów

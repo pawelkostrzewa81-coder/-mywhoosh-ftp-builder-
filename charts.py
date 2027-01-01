@@ -140,6 +140,27 @@ def trend_chart(dates, values, unit, color, digits):
                   yaxis=dict(title=unit, range=[low - pad, high + pad], tickformat=f".{digits}f"))
 
 
+def ftp_chart(forecast, dates, values):
+    """Wyniki testów FTP na tle przedziału prognozy."""
+    days = [d for d, _, _ in forecast]
+    fig = go.Figure()
+    fig.add_scatter(x=days + days[::-1], y=[hi for *_, hi in forecast] + [lo for _, lo, _ in forecast[::-1]],
+                    fill="toself", fillcolor="rgba(154,164,175,0.22)", line=dict(width=0),
+                    mode="lines", name="Prognoza", hoverinfo="skip")
+    if len(values):
+        fig.add_scatter(x=list(dates), y=list(values), mode="lines+markers+text", name="Wynik testu",
+                        text=[f"{v:.0f} W" for v in values], textposition="top center",
+                        textfont=dict(color=TEXT), line=dict(color=ORANGE, width=2),
+                        marker=dict(size=10, color=ORANGE, line=dict(color=CARD, width=2)),
+                        hovertemplate="%{x|%d.%m.%Y}<br><b>%{y:.0f} W</b><extra></extra>")
+    levels = [lo for _, lo, _ in forecast] + [hi for *_, hi in forecast] + list(values)
+    margin = pd.Timedelta(days=5)
+    first, last = min([*days, *dates]), max([*days, *dates])
+    return _style(fig, 320, xaxis=dict(type="date", tickformat="%d.%m.%y", showgrid=False, nticks=8,
+                                      range=[first - margin, last + margin]),
+                  yaxis=dict(title="FTP (W)", range=[min(levels) - 8, max(levels) + 10]))
+
+
 def weekly_tss_chart(weeks, values):
     fig = go.Figure(go.Bar(
         x=weeks, y=values, marker=dict(color=ORANGE, cornerradius=4),

@@ -41,7 +41,8 @@ WEEKS = {
     5: (date(2027, 1, 25), date(2027, 1, 31), "Próg i wytrzymałość", OPTIONAL),
     6: (date(2027, 2, 1), date(2027, 2, 7), "Próg i wytrzymałość", OPTIONAL),
     7: (date(2027, 2, 8), date(2027, 2, 14), "Próg i wytrzymałość", OPTIONAL),
-    8: (date(2027, 2, 15), date(2027, 2, 21), "Lżejszy tydzień", "Odpocznij, bez dokładania jazd."),
+    8: (date(2027, 2, 15), date(2027, 2, 21), "Lżejszy tydzień i test",
+        "Po Ramp Teście ustaw nowe FTP. Odpocznij, bez dokładania jazd."),
     9: (date(2027, 2, 22), date(2027, 2, 28), "Pod trasę wyścigu",
         "Przy dobrej pogodzie długą jazdę zrób na dworze."),
     10: (date(2027, 3, 1), date(2027, 3, 7), "Pod trasę wyścigu",
@@ -73,6 +74,17 @@ def element(tag, texts, **attributes):
     for offset, message in texts:
         ET.SubElement(node, "textevent", timeoffset=str(offset), message=message)
     return node
+
+
+# Orientacyjna prognoza FTP przy pełnym wykonaniu planu: (dzień, dolna, górna granica w W).
+# Szacunek własny od wyniku 213 W z 28.12.2026, nie gwarancja.
+FTP_FORECAST = [
+    (date(2026, 12, 28), 213, 213),
+    (WEEKS[4][1], 213, 220),
+    (WEEKS[8][1], 217, 227),
+    (WEEKS[12][1], 220, 234),
+    (RACE_DATE, 220, 236),
+]
 
 
 class PlanBuilder:
@@ -255,8 +267,8 @@ class PlanBuilder:
             7: [self.repeats("W7D1_SweetSpot_3x20", "Sweet Spot", 3, 20, 5, 0.90, CAD_SWEET_SPOT),
                 self.repeats("W7D2_Prog_4x10", "Próg", 4, 10, 4, 1.00, CAD_THRESHOLD),
                 self.long_ride("W7D3_Dluga_Tempo", 125, tempo=2)],
-            8: [self.repeats("W8D1_SweetSpot_2x12", "Sweet Spot", 2, 12, 5, 0.90, CAD_SWEET_SPOT),
-                self.easy("W8D2_Spokojnie"),
+            8: [self.easy("W8D1_Spokojnie"),
+                self.ramp_test("W8D2_RampTest"),
                 self.long_ride("W8D3_Dluga", 90)],
             9: [self.vo2_repeats("W9D1_VO2Max_6x3", 6, 3, 3),
                 self.repeats("W9D2_Tempo_2x25", "Tempo", 2, 25, 5, 0.85, CAD_TEMPO),
