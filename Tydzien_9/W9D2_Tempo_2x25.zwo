@@ -1,0 +1,22 @@
+<?xml version='1.0' encoding='utf-8'?>
+<workout_file>
+    <author>MyWhoosh Workout Generator</author>
+    <name>W9D2 Tempo 2x25</name>
+    <description>Tempo: 2x25 min @ 85% FTP (181 W), 85-95 RPM; przerwy 5 min @ 55% FTP (117 W), 85-90 RPM.</description>
+    <sportType>bike</sportType>
+    <tags />
+    <workout>
+        <Warmup Duration="720" PowerLow="0.45" PowerHigh="0.75" Cadence="87">
+            <textevent timeoffset="5" message="Rozgrzewka: 45% FTP (96 W) -&gt; 75% FTP (160 W), 85-90 RPM" />
+        </Warmup>
+        <IntervalsT Repeat="2" OnDuration="1500" OffDuration="300" OnPower="0.85" OffPower="0.55" Cadence="90" CadenceResting="87">
+            <textevent timeoffset="5" message="Tempo 1/2: 85% FTP (181 W), 85-95 RPM" />
+            <textevent timeoffset="1505" message="Odpoczynek: 55% FTP (117 W), 85-90 RPM" />
+            <textevent timeoffset="1805" message="Tempo 2/2: 85% FTP (181 W), 85-95 RPM" />
+            <textevent timeoffset="3305" message="Odpoczynek: 55% FTP (117 W), 85-90 RPM" />
+        </IntervalsT>
+        <Cooldown Duration="480" PowerLow="0.60" PowerHigh="0.40" Cadence="87">
+            <textevent timeoffset="5" message="Schłodzenie: 60% FTP (128 W) -&gt; 40% FTP (85 W), 85-90 RPM" />
+        </Cooldown>
+    </workout>
+</workout_file>

@@ -1,0 +1,22 @@
+<?xml version='1.0' encoding='utf-8'?>
+<workout_file>
+    <author>MyWhoosh Workout Generator</author>
+    <name>W15D2 SweetSpot 2x12</name>
+    <description>Sweet Spot: 2x12 min @ 90% FTP (192 W), 90-95 RPM; przerwy 5 min @ 55% FTP (117 W), 85-90 RPM.</description>
+    <sportType>bike</sportType>
+    <tags />
+    <workout>
+        <Warmup Duration="720" PowerLow="0.45" PowerHigh="0.75" Cadence="87">
+            <textevent timeoffset="5" message="Rozgrzewka: 45% FTP (96 W) -&gt; 75% FTP (160 W), 85-90 RPM" />
+        </Warmup>
+        <IntervalsT Repeat="2" OnDuration="720" OffDuration="300" OnPower="0.90" OffPower="0.55" Cadence="92" CadenceResting="87">
+            <textevent timeoffset="5" message="Sweet Spot 1/2: 90% FTP (192 W), 90-95 RPM" />
+            <textevent timeoffset="725" message="Odpoczynek: 55% FTP (117 W), 85-90 RPM" />
+            <textevent timeoffset="1025" message="Sweet Spot 2/2: 90% FTP (192 W), 90-95 RPM" />
+            <textevent timeoffset="1745" message="Odpoczynek: 55% FTP (117 W), 85-90 RPM" />
+        </IntervalsT>
+        <Cooldown Duration="480" PowerLow="0.60" PowerHigh="0.40" Cadence="87">
+            <textevent timeoffset="5" message="Schłodzenie: 60% FTP (128 W) -&gt; 40% FTP (85 W), 85-90 RPM" />
+        </Cooldown>
+    </workout>
+</workout_file>

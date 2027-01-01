@@ -1,0 +1,26 @@
+<?xml version='1.0' encoding='utf-8'?>
+<workout_file>
+    <author>MyWhoosh Workout Generator</author>
+    <name>W5D2 Prog 4x8</name>
+    <description>Próg: 4x8 min @ 100% FTP (213 W), 90-95 RPM; przerwy 4 min @ 55% FTP (117 W), 85-90 RPM.</description>
+    <sportType>bike</sportType>
+    <tags />
+    <workout>
+        <Warmup Duration="720" PowerLow="0.45" PowerHigh="0.75" Cadence="87">
+            <textevent timeoffset="5" message="Rozgrzewka: 45% FTP (96 W) -&gt; 75% FTP (160 W), 85-90 RPM" />
+        </Warmup>
+        <IntervalsT Repeat="4" OnDuration="480" OffDuration="240" OnPower="1.00" OffPower="0.55" Cadence="92" CadenceResting="87">
+            <textevent timeoffset="5" message="Próg 1/4: 100% FTP (213 W), 90-95 RPM" />
+            <textevent timeoffset="485" message="Odpoczynek: 55% FTP (117 W), 85-90 RPM" />
+            <textevent timeoffset="725" message="Próg 2/4: 100% FTP (213 W), 90-95 RPM" />
+            <textevent timeoffset="1205" message="Odpoczynek: 55% FTP (117 W), 85-90 RPM" />
+            <textevent timeoffset="1445" message="Próg 3/4: 100% FTP (213 W), 90-95 RPM" />
+            <textevent timeoffset="1925" message="Odpoczynek: 55% FTP (117 W), 85-90 RPM" />
+            <textevent timeoffset="2165" message="Próg 4/4: 100% FTP (213 W), 90-95 RPM" />
+            <textevent timeoffset="2645" message="Odpoczynek: 55% FTP (117 W), 85-90 RPM" />
+        </IntervalsT>
+        <Cooldown Duration="480" PowerLow="0.60" PowerHigh="0.40" Cadence="87">
+            <textevent timeoffset="5" message="Schłodzenie: 60% FTP (128 W) -&gt; 40% FTP (85 W), 85-90 RPM" />
+        </Cooldown>
+    </workout>
+</workout_file>

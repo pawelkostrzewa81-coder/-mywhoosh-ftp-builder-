@@ -29,10 +29,11 @@ def reload_changed_modules():
 
 
 reload_changed_modules()
-from generate_workouts import DEFAULT_FTP, build_plan, workout_xml  # noqa: E402
+from generate_workouts import (  # noqa: E402
+    DEFAULT_FTP, FTP_FORECAST, RACE_DATE, RACE_NAME, WEEKS, build_plan, week_for, workout_xml,
+)
 
 DEFAULT_WEIGHT = 91.0
-RAMP_TEST = "W4D3_RampTest"
 FREE_RIDE = "Jazda spoza planu"
 
 CSS = """
@@ -87,6 +88,16 @@ def load_fit(data):
     return analysis.read_fit(data)
 
 
+@st.cache_data(show_spinner="Wczytuję jazdę…", max_entries=20)
+def load_ride(start):
+    return analysis.read_fit(storage.load_file(start))[0]
+
+
+def delete_rides(starts):
+    storage.delete_sessions(starts)
+    load_ride.clear()
+
+
 def save_profile():
     storage.save_settings(ftp=st.session_state.ftp, weight=st.session_state.weight)
 
@@ -121,8 +132,15 @@ def planner_tab():
 
     plan = build_plan(ftp)
     with st.container(key="card_planner"):
-        week = st.segmented_control("Tydzień", list(plan), default=1, required=True,
-                                    format_func=lambda w: f"Tydzień {w}")
+        left = (RACE_DATE - date.today()).days
+        if left > 0:
+            st.caption(f"Cel: {RACE_NAME}, {RACE_DATE:%d.%m.%Y}. Dni do startu: {left}.")
+        weeks = list(plan)
+        week = st.selectbox(
+            "Tydzień", weeks, weeks.index(week_for(date.today())),
+            format_func=lambda w: f"Tydzień {w} · {WEEKS[w][0]:%d.%m}–{WEEKS[w][1]:%d.%m} · {WEEKS[w][2]}")
+        if WEEKS[week][3]:
+            st.info(WEEKS[week][3])
         workouts = {name: (description, nodes) for name, description, nodes in plan[week]}
         name = st.segmented_control("Trening", list(workouts), default=next(iter(workouts)),
                                     required=True, key=f"workout_{week}",
@@ -135,7 +153,7 @@ def planner_tab():
         st.subheader(name.replace("_", " "))
         st.write(description)
         tss_hint = None
-        if name == RAMP_TEST:
+        if is_ramp_test(name):
             tss_hint = "Dla pełnego pliku. W praktyce test kończysz wcześniej, przy odmowie."
         metrics([
             ("Czas", analysis.clock(len(power)), None),
@@ -176,11 +194,15 @@ def ramp_result(ride):
     if best is None:
         st.warning("Jazda jest krótsza niż minuta, nie da się policzyć wyniku testu.")
         return
-    new_ftp = round(0.75 * best)
+    new_ftp = round(analysis.RAMP_FACTOR * best)
     st.html(f'<div class="verdict good"><b>Wynik testu: FTP {new_ftp} W</b><br>'
             f"Najlepsza minuta {best:.0f} W × 0,75. Obecne FTP: {ftp} W.</div>")
     if new_ftp != ftp and 80 <= new_ftp <= 500:
         st.button(f"Ustaw FTP {new_ftp} W", on_click=set_ftp, args=(new_ftp,))
+
+
+def is_ramp_test(name):
+    return name.endswith("RampTest")
 
 
 def plan_steps(ftp):
@@ -197,12 +219,24 @@ def session_row(start, ride, workout, ftp, shift):
     """Wiersz historii z aktualnymi statystykami i zgodnością z wybranym treningiem."""
     stats = analysis.summarize(ride, ftp)
     compliance = None  # w Ramp Teście i poza planem procent wykonania nic nie mówi
-    if workout not in (FREE_RIDE, RAMP_TEST):
+    if workout != FREE_RIDE and not is_ramp_test(workout):
         steps = plan_steps(ftp)[workout]
         seconds = steps[-1].start + steps[-1].duration
         compliance = analysis.evaluate(steps, analysis.align(ride, seconds, shift), ftp)[1]
     return {"start": start, "workout": workout, "ftp": ftp, "compliance": compliance,
             **{k: stats[k] for k in ("duration_s", "avg_power", "np", "tss", "avg_hr", "avg_cadence")}}
+
+
+def recognize(ride, day, ftp):
+    """Dopasowuje jazdę do planu, zaczynając od tygodni najbliższych jej dacie."""
+    workouts = plan_steps(ftp)
+    planned = week_for(day)
+    if not WEEKS[planned][0] <= day <= WEEKS[planned][1]:
+        # Poza planem zwykła jazda bywa przypadkiem podobna do treningu; test jest jednoznaczny.
+        workouts = {n: steps for n, steps in workouts.items() if is_ramp_test(n)}
+    names = sorted(workouts, key=lambda n: abs(int(n[1:n.index("D")]) - planned))
+    return analysis.match_workout(ride, {n: workouts[n] for n in names}, ftp,
+                                  {n for n in names if is_ramp_test(n)})
 
 
 def import_files(uploads):
@@ -232,7 +266,7 @@ def import_files(uploads):
                     target = analysis.planned_power(plan_steps(ride_ftp)[workout], ride_ftp)
                     shift = analysis.best_shift(ride["power"], target)
             else:
-                workout, shift = analysis.match_workout(ride, plan_steps(ftp), ftp, RAMP_TEST)
+                workout, shift = recognize(ride, local_time(start).date(), ftp)
             row = session_row(start, ride, workout or FREE_RIDE, ride_ftp, shift)
             storage.add_ride(row, upload.name, shift, data)
             added += 1
@@ -275,7 +309,7 @@ def verification_tab():
             format_func=lambda s: f"{local_time(s):%d.%m.%Y, %H:%M} · "
                                   f"{rides.at[s, 'workout'].replace('_', ' ')} · {rides.at[s, 'name']}")
         saved = rides.loc[start]
-        ride, _ = load_fit(storage.load_file(start))
+        ride = load_ride(start)
 
         options = [FREE_RIDE, *plan_steps(DEFAULT_FTP)]
         left, middle, right = st.columns([2, 1, 1])
@@ -312,7 +346,7 @@ def verification_tab():
             return
         aligned = analysis.align(ride, len(target), shift)
         table, score = analysis.evaluate(steps, aligned, ftp)
-        if name == RAMP_TEST:
+        if is_ramp_test(name):
             ramp_result(ride)
         else:
             verdict(score)
@@ -343,7 +377,32 @@ def selectable_table(table, ids, key, delete):
         st.rerun()
 
 
+def ftp_tests():
+    """Wyniki zapisanych Ramp Testów: [(dzień, FTP)], od najstarszego."""
+    rides = storage.load_rides()
+    results = []
+    for start in rides["start"][rides["workout"].map(is_ramp_test)].iloc[::-1]:
+        best = analysis.best_average(load_ride(start)["power"], 60)
+        if best:
+            results.append((local_time(start).date(), analysis.RAMP_FACTOR * best))
+    return results
+
+
+def ftp_section():
+    with st.container(key="card_ftp"):
+        st.subheader("Postęp FTP")
+        tests = ftp_tests()
+        show_chart(charts.ftp_chart(FTP_FORECAST, [d for d, _ in tests], [v for _, v in tests]), "ftp_trend")
+        st.caption("Szary pas to orientacyjna prognoza przy pełnym wykonaniu planu, nie gwarancja. "
+                   "Wyniki pojawiają się po wgraniu pliku .fit z Ramp Testu.")
+        coming = [WEEKS[int(n[1:n.index("D")])] for n in plan_steps(DEFAULT_FTP) if is_ramp_test(n)]
+        coming = [week for week in coming if week[1] >= date.today()]
+        if coming:
+            st.write("Najbliższe testy: " + ", ".join(f"{w[0]:%d.%m}–{w[1]:%d.%m}" for w in coming) + ".")
+
+
 def progress_tab():
+    ftp_section()
     with st.container(key="card_weight"):
         st.subheader("Dziennik wagi")
         with st.form("weight_form", border=False):
@@ -412,7 +471,7 @@ def progress_tab():
             "TSS": sessions["tss"].round(), "Tętno": sessions["avg_hr"].astype(float).round(),
             "Kadencja": sessions["avg_cadence"].astype(float).round(),
             "Zgodność (%)": sessions["compliance"].astype(float).round(),
-        }), list(sessions["start"]), "sessions", storage.delete_sessions)
+        }), list(sessions["start"]), "sessions", delete_rides)
 
 
 def main():

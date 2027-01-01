@@ -1,6 +1,6 @@
 # MyWhoosh FTP Builder
 
-Plan treningowy `.zwo`, analiza jazd `.fit` oraz dziennik wagi i progresu. Aplikacja działa na Twoim komputerze i nie potrzebuje zewnętrznej bazy danych.
+Plan treningowy `.zwo` (16 tygodni do Orient Gravel Mielnik, 17.04.2027), analiza jazd `.fit` oraz dziennik wagi i progresu. Aplikacja działa na Twoim komputerze i nie potrzebuje zewnętrznej bazy danych.
 
 ## Instalacja (macOS / Linux)
 

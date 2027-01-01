@@ -1,0 +1,82 @@
+<?xml version='1.0' encoding='utf-8'?>
+<workout_file>
+    <author>MyWhoosh Workout Generator</author>
+    <name>W12D2 RampTest</name>
+    <description>Ramp Test: start 50% FTP (106 W), co 1 min +6% FTP (ok. 13 W), 85-95 RPM. Jedź do odmowy, potem zakończ trening i pokręć 5-10 min lekko. Nowe FTP = 0.75 x najlepsza średnia moc z 1 minuty.</description>
+    <sportType>bike</sportType>
+    <tags />
+    <workout>
+        <Warmup Duration="480" PowerLow="0.40" PowerHigh="0.60" Cadence="87">
+            <textevent timeoffset="5" message="Rozgrzewka: 40% FTP (85 W) -&gt; 60% FTP (128 W), 85-90 RPM" />
+        </Warmup>
+        <SteadyState Duration="120" Power="0.45" Cadence="87">
+            <textevent timeoffset="5" message="Spokojnie przed testem: 45% FTP (96 W), 85-90 RPM" />
+        </SteadyState>
+        <SteadyState Duration="60" Power="0.50" Cadence="90">
+            <textevent timeoffset="5" message="Stopień 1: 50% FTP (106 W), 85-95 RPM" />
+        </SteadyState>
+        <SteadyState Duration="60" Power="0.56" Cadence="90">
+            <textevent timeoffset="5" message="Stopień 2: 56% FTP (119 W), 85-95 RPM" />
+        </SteadyState>
+        <SteadyState Duration="60" Power="0.62" Cadence="90">
+            <textevent timeoffset="5" message="Stopień 3: 62% FTP (132 W), 85-95 RPM" />
+        </SteadyState>
+        <SteadyState Duration="60" Power="0.68" Cadence="90">
+            <textevent timeoffset="5" message="Stopień 4: 68% FTP (145 W), 85-95 RPM" />
+        </SteadyState>
+        <SteadyState Duration="60" Power="0.74" Cadence="90">
+            <textevent timeoffset="5" message="Stopień 5: 74% FTP (158 W), 85-95 RPM" />
+        </SteadyState>
+        <SteadyState Duration="60" Power="0.80" Cadence="90">
+            <textevent timeoffset="5" message="Stopień 6: 80% FTP (170 W), 85-95 RPM" />
+        </SteadyState>
+        <SteadyState Duration="60" Power="0.86" Cadence="90">
+            <textevent timeoffset="5" message="Stopień 7: 86% FTP (183 W), 85-95 RPM" />
+        </SteadyState>
+        <SteadyState Duration="60" Power="0.92" Cadence="90">
+            <textevent timeoffset="5" message="Stopień 8: 92% FTP (196 W), 85-95 RPM" />
+        </SteadyState>
+        <SteadyState Duration="60" Power="0.98" Cadence="90">
+            <textevent timeoffset="5" message="Stopień 9: 98% FTP (209 W), 85-95 RPM" />
+        </SteadyState>
+        <SteadyState Duration="60" Power="1.04" Cadence="90">
+            <textevent timeoffset="5" message="Stopień 10: 104% FTP (222 W), 85-95 RPM" />
+        </SteadyState>
+        <SteadyState Duration="60" Power="1.10" Cadence="90">
+            <textevent timeoffset="5" message="Stopień 11: 110% FTP (234 W), 85-95 RPM" />
+        </SteadyState>
+        <SteadyState Duration="60" Power="1.16" Cadence="90">
+            <textevent timeoffset="5" message="Stopień 12: 116% FTP (247 W), 85-95 RPM" />
+        </SteadyState>
+        <SteadyState Duration="60" Power="1.22" Cadence="90">
+            <textevent timeoffset="5" message="Stopień 13: 122% FTP (260 W), 85-95 RPM" />
+        </SteadyState>
+        <SteadyState Duration="60" Power="1.28" Cadence="90">
+            <textevent timeoffset="5" message="Stopień 14: 128% FTP (273 W), 85-95 RPM" />
+        </SteadyState>
+        <SteadyState Duration="60" Power="1.34" Cadence="90">
+            <textevent timeoffset="5" message="Stopień 15: 134% FTP (285 W), 85-95 RPM" />
+        </SteadyState>
+        <SteadyState Duration="60" Power="1.40" Cadence="90">
+            <textevent timeoffset="5" message="Stopień 16: 140% FTP (298 W), 85-95 RPM" />
+        </SteadyState>
+        <SteadyState Duration="60" Power="1.46" Cadence="90">
+            <textevent timeoffset="5" message="Stopień 17: 146% FTP (311 W), 85-95 RPM" />
+        </SteadyState>
+        <SteadyState Duration="60" Power="1.52" Cadence="90">
+            <textevent timeoffset="5" message="Stopień 18: 152% FTP (324 W), 85-95 RPM" />
+        </SteadyState>
+        <SteadyState Duration="60" Power="1.58" Cadence="90">
+            <textevent timeoffset="5" message="Stopień 19: 158% FTP (337 W), 85-95 RPM" />
+        </SteadyState>
+        <SteadyState Duration="60" Power="1.64" Cadence="90">
+            <textevent timeoffset="5" message="Stopień 20: 164% FTP (349 W), 85-95 RPM" />
+        </SteadyState>
+        <SteadyState Duration="60" Power="1.70" Cadence="90">
+            <textevent timeoffset="5" message="Stopień 21: 170% FTP (362 W), 85-95 RPM" />
+        </SteadyState>
+        <Cooldown Duration="480" PowerLow="0.50" PowerHigh="0.40" Cadence="87">
+            <textevent timeoffset="5" message="Schłodzenie: 50% FTP (106 W) -&gt; 40% FTP (85 W), 85-90 RPM" />
+        </Cooldown>
+    </workout>
+</workout_file>
