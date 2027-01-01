@@ -1,0 +1,36 @@
+<?xml version='1.0' encoding='utf-8'?>
+<workout_file>
+    <author>MyWhoosh Workout Generator</author>
+    <name>W12D3 Dluga</name>
+    <description>Długa jazda: 90 min, głównie @ 66% FTP (141 W), 85-90 RPM. Ćwicz jedzenie: 60-90 g węglowodanów na godzinę.</description>
+    <sportType>bike</sportType>
+    <tags />
+    <workout>
+        <Warmup Duration="600" PowerLow="0.45" PowerHigh="0.75" Cadence="87">
+            <textevent timeoffset="5" message="Rozgrzewka: 45% FTP (96 W) -&gt; 75% FTP (160 W), 85-90 RPM" />
+        </Warmup>
+        <SteadyState Duration="900" Power="0.66" Cadence="87">
+            <textevent timeoffset="5" message="Z2 część 1/5: 66% FTP (141 W), 85-90 RPM" />
+            <textevent timeoffset="60" message="Jedz i pij regularnie: 60-90 g węglowodanów na godzinę" />
+        </SteadyState>
+        <SteadyState Duration="900" Power="0.66" Cadence="87">
+            <textevent timeoffset="5" message="Z2 część 2/5: 66% FTP (141 W), 85-90 RPM" />
+            <textevent timeoffset="60" message="Jedz i pij regularnie: 60-90 g węglowodanów na godzinę" />
+        </SteadyState>
+        <SteadyState Duration="900" Power="0.66" Cadence="87">
+            <textevent timeoffset="5" message="Z2 część 3/5: 66% FTP (141 W), 85-90 RPM" />
+            <textevent timeoffset="60" message="Jedz i pij regularnie: 60-90 g węglowodanów na godzinę" />
+        </SteadyState>
+        <SteadyState Duration="900" Power="0.66" Cadence="87">
+            <textevent timeoffset="5" message="Z2 część 4/5: 66% FTP (141 W), 85-90 RPM" />
+            <textevent timeoffset="60" message="Jedz i pij regularnie: 60-90 g węglowodanów na godzinę" />
+        </SteadyState>
+        <SteadyState Duration="900" Power="0.66" Cadence="87">
+            <textevent timeoffset="5" message="Z2 część 5/5: 66% FTP (141 W), 85-90 RPM" />
+            <textevent timeoffset="60" message="Jedz i pij regularnie: 60-90 g węglowodanów na godzinę" />
+        </SteadyState>
+        <Cooldown Duration="300" PowerLow="0.60" PowerHigh="0.40" Cadence="87">
+            <textevent timeoffset="5" message="Schłodzenie: 60% FTP (128 W) -&gt; 40% FTP (85 W), 85-90 RPM" />
+        </Cooldown>
+    </workout>
+</workout_file>

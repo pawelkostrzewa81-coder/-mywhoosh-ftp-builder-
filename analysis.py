@@ -189,16 +189,18 @@ def evaluate(steps, aligned, ftp):
     return table, float(np.average(table["Zgodność (%)"], weights=weights))
 
 
-def match_workout(ride, workouts, ftp, ramp_test, threshold=75):
+def match_workout(ride, workouts, ftp, ramp_tests, threshold=75, margin=3):
     """Rozpoznaje trening z planu. Zwraca (nazwa, przesunięcie) albo (None, 0).
 
     workouts to {nazwa: lista Step}. Wynik zgodności jest mnożony przez stosunek
     długości, żeby rozróżnić treningi, które różnią się głównie czasem trwania.
+    Plan ma bardzo podobne treningi, więc wcześniejszy na liście wygrywa, chyba że
+    kolejny pasuje o ponad `margin` punktów lepiej.
     """
     best = (threshold, None, 0)
     for name, steps in workouts.items():
         target = planned_power(steps, ftp)
-        if name == ramp_test:
+        if name in ramp_tests:
             # Test kończy się przed końcem pliku: porównujemy tylko przejechane stopnie.
             steps = [s for s in steps if s.start + s.duration <= len(ride)]
             if len(ride) < 15 * 60:
@@ -207,7 +209,7 @@ def match_workout(ride, workouts, ftp, ramp_test, threshold=75):
         shift = best_shift(ride["power"], target)
         _, score = evaluate(steps, align(ride, len(target), shift), ftp)
         score *= min(len(ride), len(target)) / max(len(ride), len(target))
-        if score > best[0]:
+        if score > best[0] + (margin if best[1] else 0):
             best = (score, name, shift)
     return best[1], best[2]
 
